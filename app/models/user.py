@@ -16,3 +16,7 @@ email:Mapped[str]=mapped_column(
 )
 
 hashed_password :Mapped[str]=mapped_column(String(255))
+
+is_active : Mapped[bool] = mapped_column(
+    Boolean,default=True
+)
