@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-import jwb
+import jwt
 from pwdlib import PasswordHash
 
 from app.database.connection import settings

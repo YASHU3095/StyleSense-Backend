@@ -24,7 +24,7 @@ router = APIRouter(prefix="/auth",tags=["Authentication"])
     status_code=status.HTTP_201_CREATED
 )
 
-def register(data: RegisterRequest,db:session=Depends(get_db)):
+def register(data: RegisterRequest,db:Session=Depends(get_db)):
     
     existing_user = db.query(user).filter(
         user.email==data.email
@@ -49,7 +49,7 @@ def register(data: RegisterRequest,db:session=Depends(get_db)):
     return new_user
 
 @router.post("/login",response_model=TokenResponse)
-def login(data:LoginRequest,db: session=Depends(get_db)):
+def login(data:LoginRequest,db: Session=Depends(get_db)):
     
     user=db.query(user).filter(
         user.email==data.email
