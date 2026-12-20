@@ -72,6 +72,6 @@ def login(data:LoginRequest,db: session=Depends(get_db)):
     token = create_access_token(user_id)
     
     return{
-        "access_token":token
+        "access_token":token,
         "token_type":"bearer"
     }
