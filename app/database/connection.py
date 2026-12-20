@@ -11,10 +11,12 @@ class Settings(BaseSettings):
     class config:
         env_file = ".env"
 
-settings = settings()
+settings = Settings()
 
 engine = create_engine(settings.DATABASE_URL)
-sessionlocal = sessionmaker(
+
+
+SessionLocal = sessionmaker(
     autocommit = False,
     autoflush = False,
     bind = engine
