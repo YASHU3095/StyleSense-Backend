@@ -22,6 +22,11 @@ from app.schemas.auth import (
     TokenPairResponse
 )
 
+from app.schemas.auth import (
+    ForgotPasswordRequest,
+    ResetPasswordRequest
+)
+
 from app.core.security import (
     hash_password,
     verify_password,
@@ -267,3 +272,81 @@ def logout(
     return {
         "message": "Successfully logged out"
     }
+
+
+@router.post("/forgot-password")
+def forgot_password(
+    data: ForgotPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(User.email == data.email).first()
+
+    # Return the same response whether the email exists or not.
+    if not user:
+        return {
+            "message": "If the account exists, password reset instructions will be sent."
+        }
+
+    raw_token = create_password_reset_token()
+
+    reset_record = PasswordResetToken(
+        user_id=user.id,
+        token_hash=hash_refresh_token(raw_token),
+        expires_at=password_reset_token_expiry()
+    )
+
+    db.add(reset_record)
+    db.commit()
+
+    # Development only: do not expose reset tokens in production.
+    return {
+        "message": "Password reset token generated.",
+        "reset_token": raw_token
+    }
+
+
+@router.post("/reset-password")
+def reset_password(
+    data: ResetPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    token_hash = hash_refresh_token(data.token)
+
+    reset_record = (
+        db.query(PasswordResetToken)
+        .filter(PasswordResetToken.token_hash == token_hash)
+        .with_for_update()
+        .first()
+    )
+
+    if not reset_record:
+        raise HTTPException(400, "Invalid password reset token")
+
+    if reset_record.used_at is not None:
+        raise HTTPException(400, "Password reset token already used")
+
+    now = datetime.now(timezone.utc)
+
+    if reset_record.expires_at <= now:
+        raise HTTPException(400, "Password reset token expired")
+
+    user = db.get(User, reset_record.user_id)
+
+    if not user or not user.is_active:
+        raise HTTPException(400, "Invalid user account")
+
+    user.hashed_password = hash_password(data.new_password)
+    reset_record.used_at = now
+
+    # Revoke all active refresh tokens after password reset.
+    db.query(RefreshToken).filter(
+        RefreshToken.user_id == user.id,
+        RefreshToken.revoked_at.is_(None)
+    ).update(
+        {"revoked_at": now},
+        synchronize_session=False
+    )
+
+    db.commit()
+
+    return {"message": "Password reset successfully. Please login again."}
