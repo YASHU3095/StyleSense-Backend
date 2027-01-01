@@ -7,6 +7,12 @@ from sqlalchemy.orm import Session
 from app.database.connection import get_db
 from app.models.user import User
 from app.models.refresh_token import RefreshToken
+from app.models.password_reset import PasswordResetToken
+
+from app.core.security import (
+    create_password_reset_token,
+    password_reset_token_expiry
+)
 
 from app.schemas.auth import (
     RegisterRequest,
