@@ -53,3 +53,10 @@ def hash_refresh_token(token: str):
 def refresh_token_expiry():
 
     return datetime.now(timezone.utc) + timedelta(days=7)
+
+def create_password_reset_token():
+    return secrets.token_urlsafe(48)
+
+
+def password_reset_token_expiry():
+    return datetime.now(timezone.utc) + timedelta(minutes=15)
