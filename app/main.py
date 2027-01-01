@@ -5,10 +5,11 @@ from app.database.connection import Base, engine
 
 from app.models.user import User
 from app.models.refresh_token import RefreshToken
+from app.models.password_reset import PasswordResetToken
 
 from app.routes.auth import router as auth_router
 from app.routes.users import router as users_router
-from app.models.password_reset import PasswordResetToken
+
 
 
 # Create database tables
